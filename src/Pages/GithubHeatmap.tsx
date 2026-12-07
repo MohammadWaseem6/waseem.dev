@@ -1,6 +1,7 @@
 import React from 'react';
 import { motion, useReducedMotion, type Variants } from 'framer-motion';
-import {GitHubCalendar} from 'react-github-calendar';
+import { GitHubCalendar, type Activity } from 'react-github-calendar';
+import 'react-github-calendar/tooltips.css';
 
 const EASE = [0.22, 1, 0.36, 1] as const;
 
@@ -73,19 +74,35 @@ const GithubHeatmap: React.FC = () => {
           initial={initial}
           whileInView="visible"
           viewport={{ once: true, amount: 0.25, margin: '0px 0px -60px 0px' }}
-          className="flex justify-center overflow-x-auto rounded-3xl border border-cyan-500/20 bg-gray-800/50 p-6 md:p-8 shadow-lg backdrop-blur-md transition-shadow duration-300 hover:shadow-cyan-500/20"
+          className="rounded-3xl border border-cyan-500/20 bg-gray-800/50 p-6 md:p-8 shadow-lg backdrop-blur-md transition-shadow duration-300 hover:shadow-cyan-500/20 cursor-pointer"
         >
-<GitHubCalendar
-  username="MohammadWaseem6"
-  blockSize={13}
-  blockMargin={4}
-  fontSize={14}
-  colorScheme="dark"
-  theme={{
-    dark: ['#1f2937', '#164e63', '#0e7490', '#06b6d4', '#22d3ee'],
-  }}
-/>
-
+          <div className="flex justify-center overflow-x-auto py-6">
+            <GitHubCalendar
+              username="MohammadWaseem6"
+              blockSize={13}
+              blockMargin={4}
+              fontSize={14}
+              colorScheme="dark"
+              theme={{
+                dark: ['#161b22', '#0e4429', '#006d32', '#26a641', '#39d353'],
+              }}
+              tooltips={{
+                activity: {
+                  text: (activity: Activity) =>
+                    `${activity.count} ${activity.count === 1 ? 'contribution' : 'contributions'} on ${activity.date}`,
+                },
+              }}
+              renderBlock={(block, activity: Activity) =>
+                React.cloneElement(
+                  block,
+                  {},
+                  <title>
+                    {`${activity.count} ${activity.count === 1 ? 'contribution' : 'contributions'} on ${activity.date}`}
+                  </title>
+                )
+              }
+            />
+          </div>
         </motion.div>
       </div>
     </section>
