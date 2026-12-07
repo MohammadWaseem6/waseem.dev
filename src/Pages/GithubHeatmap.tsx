@@ -113,7 +113,7 @@ const GithubHeatmap: React.FC = () => {
         </motion.div>
       </div>
     </section>
-  )
-}
+  );
+};
 
 export default GithubHeatmap
