@@ -4,6 +4,7 @@ import Home from './Pages/Home';
 import About from './Pages/About';
 import Projects from './Pages/Projects';
 import Footer from './Pages/Footer';
+import GithubHeatmap from './Pages/GithubHeatmap';
 
 const App: React.FC = () => {
   const [activeSection, setActiveSection] = useState('home');
@@ -37,6 +38,7 @@ const App: React.FC = () => {
       <Home id="home" />
       <About id="about" />
       <Projects id="projects" />
+      <GithubHeatmap />
       <Footer />
     </div>
   );

@@ -13,13 +13,13 @@ interface NavbarProps {
   setActiveSection: (section: string) => void;
 }
 
-// Put your PDF in the /public folder as resume.pdf, or change this URL
-const RESUME_URL = '/resume.pdf';
+const RESUME_URL = '/WASEEM-RESUME-MERN-org.pdf';
 
 const navItems = [
   { label: 'Home', id: 'home' },
   { label: 'About', id: 'about' },
   { label: 'Projects', id: 'projects' },
+  { label: 'GitHub', id: 'github' },
 ];
 
 const Navbar: React.FC<NavbarProps> = ({ activeSection, setActiveSection }) => {
@@ -157,8 +157,7 @@ const Navbar: React.FC<NavbarProps> = ({ activeSection, setActiveSection }) => {
         {/* Desktop resume */}
         <motion.a
           href={RESUME_URL}
-          target="_blank"
-          rel="noopener noreferrer"
+          download="WASEEM-RESUME-MERN-org.pdf"
           whileHover={reduce ? undefined : { scale: 1.04 }}
           whileTap={reduce ? undefined : { scale: 0.96 }}
           className={`hidden items-center gap-2 rounded-full border border-cyan-500/40 px-4 py-2 text-sm font-semibold text-cyan-300 transition-colors duration-300 hover:bg-cyan-500/10 md:inline-flex ${linkBase}`}
@@ -214,13 +213,12 @@ const Navbar: React.FC<NavbarProps> = ({ activeSection, setActiveSection }) => {
               <li>
                 <a
                   href={RESUME_URL}
-                  target="_blank"
-                  rel="noopener noreferrer"
+                  download="WASEEM-RESUME-MERN-org.pdf"
                   onClick={() => setOpen(false)}
-                  className={`flex items-center justify-between rounded-xl px-4 py-3 text-base font-medium text-cyan-300 transition-colors hover:bg-cyan-500/10 ${linkBase}`}
+                  className={`flex items-center gap-2 rounded-xl px-4 py-3 text-base font-semibold text-cyan-300 transition-colors hover:bg-cyan-500/10 ${linkBase}`}
                 >
                   Resume
-                  <FaDownload className="text-sm" aria-hidden="true" />
+                  <FaDownload className="text-xs" aria-hidden="true" />
                 </a>
               </li>
             </ul>
