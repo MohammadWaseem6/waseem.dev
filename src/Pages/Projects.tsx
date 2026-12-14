@@ -330,7 +330,6 @@ const Projects: React.FC<ProjectsProps> = ({ id }) => {
             </span>
           </motion.div>
         </motion.div>
-
         <div className='mx-auto grid max-w-6xl grid-cols-1 gap-6 sm:grid-cols-2 md:grid-cols-3'>
           {projectData.map((project, index) => (
             <ProjectCard
