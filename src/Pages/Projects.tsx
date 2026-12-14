@@ -328,7 +328,7 @@ const Projects: React.FC<ProjectsProps> = ({ id }) => {
               <span className='absolute inline-flex h-full w-full animate-ping rounded-full bg-amber-400 opacity-60 motion-reduce:animate-none' />
               <span className='relative inline-flex h-2 w-2 rounded-full bg-amber-400' />
             </span>
-            Under construction: more projects coming soon
+            {/* Under construction: more projects coming soon */}
           </motion.div>
         </motion.div>
 
