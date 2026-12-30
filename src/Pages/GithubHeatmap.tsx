@@ -131,19 +131,6 @@ const GithubHeatmap: React.FC = () => {
                     } on ${activity.date}`
                 }
               }}
-              renderBlock={(block, activity) =>
-                React.cloneElement(
-                  block,
-                  {},
-                  <title>
-                    {`${activity.count} ${
-                      activity.count === 1
-                        ? 'contribution'
-                        : 'contributions'
-                    } on ${activity.date}`}
-                  </title>
-                )
-              }
             />
           </div>
         </motion.div>
