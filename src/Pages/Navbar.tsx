@@ -1,232 +1,199 @@
-import React, { useState, useEffect, useRef } from 'react';
-import {
-  motion,
-  AnimatePresence,
-  useScroll,
-  useSpring,
-  useReducedMotion,
-} from 'framer-motion';
-import { FaBars, FaTimes, FaDownload } from 'react-icons/fa';
+import React, { useState, useEffect, useRef } from 'react'
+import { motion, AnimatePresence, useScroll, useSpring, useReducedMotion } from 'framer-motion'
+import { FaBars, FaTimes, FaDownload } from 'react-icons/fa'
 
 interface NavbarProps {
-  activeSection: string;
-  setActiveSection: (section: string) => void;
+  activeSection: string
+  setActiveSection: (section: string) => void
 }
 
-const RESUME_URL = '/WASEEM-RESUME-MERN-org.pdf';
-
+const RESUME_URL = '/WASEEM-RESUME-MERN-org.pdf'
 const navItems = [
   { label: 'Home', id: 'home' },
   { label: 'About', id: 'about' },
   { label: 'Projects', id: 'projects' },
-  { label: 'GitHub', id: 'github' },
-];
+  { label: 'GitHub', id: 'github' }
+]
+
+// the glass material: blur + colour boost + bright top edge + soft depth
+const glass =
+  'border border-white/15 bg-white/[0.07] backdrop-blur-xl backdrop-saturate-200 shadow-[inset_0_1px_1px_rgba(255,255,255,0.45),inset_0_-1px_1px_rgba(255,255,255,0.12),0_12px_40px_rgba(0,0,0,0.35)]'
+const ring = 'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/80'
 
 const Navbar: React.FC<NavbarProps> = ({ activeSection, setActiveSection }) => {
-  const [isScrolled, setIsScrolled] = useState(false);
-  const [open, setOpen] = useState(false);
-  const reduce = !!useReducedMotion();
+  const [isScrolled, setIsScrolled] = useState(false)
+  const [open, setOpen] = useState(false)
+  const reduce = !!useReducedMotion()
+  const headerRef = useRef<HTMLElement>(null)
+  const lockUntil = useRef(0) // ignore scroll-spy during a click-scroll
+  const setActiveRef = useRef(setActiveSection)
+  setActiveRef.current = setActiveSection
 
-  const headerRef = useRef<HTMLElement>(null);
-  const lockUntil = useRef(0); // ignore scroll-spy while a click-scroll is running
-  const setActiveRef = useRef(setActiveSection);
-  setActiveRef.current = setActiveSection;
+  const { scrollYProgress } = useScroll()
+  const progress = useSpring(scrollYProgress, { stiffness: 120, damping: 30 })
 
-  // Reading-progress bar
-  const { scrollYProgress } = useScroll();
-  const progress = useSpring(scrollYProgress, { stiffness: 120, damping: 30, restDelta: 0.001 });
-
-  // Style change after scrolling
   useEffect(() => {
-    const onScroll = () => setIsScrolled(window.scrollY > 30);
-    onScroll();
-    window.addEventListener('scroll', onScroll, { passive: true });
-    return () => window.removeEventListener('scroll', onScroll);
-  }, []);
+    const onScroll = () => setIsScrolled(window.scrollY > 30)
+    onScroll()
+    window.addEventListener('scroll', onScroll, { passive: true })
+    return () => window.removeEventListener('scroll', onScroll)
+  }, [])
 
-  // Scroll-spy: highlight the section currently in view
   useEffect(() => {
     const observer = new IntersectionObserver(
-      (entries) => {
-        if (Date.now() < lockUntil.current) return;
-        entries.forEach((entry) => {
-          if (entry.isIntersecting) setActiveRef.current(entry.target.id);
-        });
+      entries => {
+        if (Date.now() < lockUntil.current) return
+        entries.forEach(entry => {
+          if (entry.isIntersecting) setActiveRef.current(entry.target.id)
+        })
       },
       { rootMargin: '-45% 0px -50% 0px' }
-    );
+    )
     navItems.forEach(({ id }) => {
-      const el = document.getElementById(id);
-      if (el) observer.observe(el);
-    });
-    return () => observer.disconnect();
-  }, []);
+      const el = document.getElementById(id)
+      if (el) observer.observe(el)
+    })
+    return () => observer.disconnect()
+  }, [])
 
-  // Close the mobile menu on Escape or outside click
   useEffect(() => {
-    if (!open) return;
-    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && setOpen(false);
+    if (!open) return
+    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && setOpen(false)
     const onClick = (e: MouseEvent) => {
-      if (headerRef.current && !headerRef.current.contains(e.target as Node)) setOpen(false);
-    };
-    document.addEventListener('keydown', onKey);
-    document.addEventListener('mousedown', onClick);
+      if (headerRef.current && !headerRef.current.contains(e.target as Node)) setOpen(false)
+    }
+    document.addEventListener('keydown', onKey)
+    document.addEventListener('mousedown', onClick)
     return () => {
-      document.removeEventListener('keydown', onKey);
-      document.removeEventListener('mousedown', onClick);
-    };
-  }, [open]);
+      document.removeEventListener('keydown', onKey)
+      document.removeEventListener('mousedown', onClick)
+    }
+  }, [open])
 
-  const handleNavClick = (e: React.MouseEvent, id: string) => {
-    e.preventDefault();
-    setActiveSection(id);
-    setOpen(false);
-    lockUntil.current = Date.now() + 900;
-    document
-      .getElementById(id)
-      ?.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth' });
-  };
+  const go = (e: React.MouseEvent, id: string) => {
+    e.preventDefault()
+    setActiveSection(id)
+    setOpen(false)
+    lockUntil.current = Date.now() + 900
+    document.getElementById(id)?.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth' })
+  }
 
-  const linkBase =
-    'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-300 focus-visible:ring-offset-2 focus-visible:ring-offset-gray-900';
+  // light reflection that follows the pointer
+  const shine = (e: React.MouseEvent<HTMLElement>) => {
+    const r = e.currentTarget.getBoundingClientRect()
+    e.currentTarget.style.setProperty('--x', `${e.clientX - r.left}px`)
+  }
 
   return (
     <motion.header
       ref={headerRef}
       initial={reduce ? false : { y: -80, opacity: 0 }}
       animate={{ y: 0, opacity: 1 }}
-      transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
-      className={`fixed inset-x-0 top-0 z-50 px-4 transition-[padding] duration-300 ${
-        isScrolled ? 'pt-2' : 'pt-4'
-      }`}
+      transition={{ type: 'spring', stiffness: 200, damping: 22 }}
+      className='fixed inset-x-0 top-0 z-50 px-4 pt-3'
     >
-      {/* scroll progress */}
-      <motion.div
-        aria-hidden="true"
-        style={{ scaleX: progress }}
-        className="fixed left-0 right-0 top-0 h-0.5 origin-left bg-gradient-to-r from-cyan-400 to-blue-500"
-      />
-
       <nav
-        aria-label="Primary"
-        className={`mx-auto flex h-14 max-w-4xl items-center justify-between rounded-2xl border border-cyan-500/30 px-4 backdrop-blur-md transition-all duration-300 sm:px-6 ${
-          isScrolled
-            ? 'bg-gray-900/90 shadow-lg shadow-black/30'
-            : 'bg-gray-900/70 hover:shadow-lg hover:shadow-cyan-500/20'
+        aria-label='Primary'
+        onMouseMove={shine}
+        className={`group relative mx-auto flex items-center justify-between overflow-hidden rounded-full px-3 transition-all duration-500 ${glass} ${
+          isScrolled ? 'h-14 max-w-2xl' : 'h-16 max-w-4xl'
         }`}
       >
-        {/* Logo */}
-        <a
-          href="#home"
-          onClick={(e) => handleNavClick(e, 'home')}
-          className={`rounded-md text-lg font-bold tracking-tight text-white ${linkBase}`}
-        >
-          Waseem<span className="text-cyan-400">.Dev</span>
+        <span
+          aria-hidden='true'
+          className='pointer-events-none absolute inset-0 opacity-0 transition-opacity duration-300 group-hover:opacity-100'
+          style={{ background: 'radial-gradient(140px circle at var(--x, 50%) 0%, rgba(255,255,255,0.22), transparent 70%)' }}
+        />
+        <motion.span
+          aria-hidden='true'
+          style={{ scaleX: progress }}
+          className='absolute inset-x-8 bottom-0 h-px origin-left bg-gradient-to-r from-emerald-300 to-cyan-300'
+        />
+
+        <a href='#home' onClick={e => go(e, 'home')} className={`relative rounded-full px-3 py-1 text-lg font-bold text-white ${ring}`}>
+          Waseem<span className='text-emerald-300'>.Dev</span>
         </a>
 
-        {/* Desktop links */}
-        <ul className="hidden items-center gap-1 md:flex">
+        <ul className='relative hidden items-center md:flex'>
           {navItems.map(({ label, id }) => {
-            const active = activeSection === id;
+            const active = activeSection === id
             return (
               <li key={id}>
                 <a
                   href={`#${id}`}
-                  onClick={(e) => handleNavClick(e, id)}
+                  onClick={e => go(e, id)}
                   aria-current={active ? 'page' : undefined}
-                  className={`relative block rounded-full px-4 py-2 text-sm font-medium transition-colors duration-300 ${linkBase} ${
-                    active ? 'text-white' : 'text-gray-400 hover:text-white'
+                  className={`relative block rounded-full px-4 py-2 text-sm font-medium transition-colors ${ring} ${
+                    active ? 'text-white' : 'text-gray-300 hover:text-white'
                   }`}
                 >
                   {active && (
                     <motion.span
-                      layoutId="nav-pill"
-                      className="absolute inset-0 rounded-full border border-cyan-400/30 bg-cyan-500/15"
-                      transition={
-                        reduce ? { duration: 0 } : { type: 'spring', stiffness: 380, damping: 32 }
-                      }
+                      layoutId='glass-lens'
+                      className='absolute inset-0 rounded-full bg-gradient-to-b from-white/25 to-white/5 shadow-[inset_0_1px_1px_rgba(255,255,255,0.7),0_4px_14px_rgba(0,0,0,0.25)]'
+                      transition={reduce ? { duration: 0 } : { type: 'spring', stiffness: 300, damping: 22, mass: 0.8 }}
                     />
                   )}
-                  <span className="relative">{label}</span>
+                  <span className='relative'>{label}</span>
                 </a>
               </li>
-            );
+            )
           })}
         </ul>
 
-        {/* Desktop resume */}
         <motion.a
           href={RESUME_URL}
-          download="WASEEM-RESUME-MERN-org.pdf"
-          whileHover={reduce ? undefined : { scale: 1.04 }}
-          whileTap={reduce ? undefined : { scale: 0.96 }}
-          className={`hidden items-center gap-2 rounded-full border border-cyan-500/40 px-4 py-2 text-sm font-semibold text-cyan-300 transition-colors duration-300 hover:bg-cyan-500/10 md:inline-flex ${linkBase}`}
+          download
+          whileTap={reduce ? undefined : { scale: 0.92 }}
+          className={`relative hidden items-center gap-2 rounded-full px-4 py-2 text-sm font-semibold text-white md:inline-flex ${glass} ${ring}`}
         >
-          Resume
-          <FaDownload className="text-xs" aria-hidden="true" />
+          Resume <FaDownload className='text-xs' aria-hidden='true' />
         </motion.a>
 
-        {/* Mobile toggle */}
         <button
-          type="button"
-          onClick={() => setOpen((o) => !o)}
+          type='button'
+          onClick={() => setOpen(o => !o)}
           aria-expanded={open}
-          aria-controls="mobile-menu"
+          aria-controls='mobile-menu'
           aria-label={open ? 'Close menu' : 'Open menu'}
-          className={`flex h-10 w-10 items-center justify-center rounded-full text-lg text-gray-300 transition-colors hover:bg-white/5 hover:text-white md:hidden ${linkBase}`}
+          className={`relative flex h-10 w-10 items-center justify-center rounded-full text-white md:hidden ${glass} ${ring}`}
         >
           {open ? <FaTimes /> : <FaBars />}
         </button>
       </nav>
 
-      {/* Mobile menu */}
       <AnimatePresence>
         {open && (
-          <motion.div
-            id="mobile-menu"
-            initial={reduce ? false : { opacity: 0, y: -8, scale: 0.98 }}
+          <motion.ul
+            id='mobile-menu'
+            initial={reduce ? false : { opacity: 0, y: -16, scale: 0.9 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={reduce ? { opacity: 0 } : { opacity: 0, y: -8, scale: 0.98 }}
-            transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}
-            className="mx-auto mt-2 max-w-4xl rounded-2xl border border-cyan-500/30 bg-gray-900/95 p-2 shadow-xl shadow-black/40 backdrop-blur-md md:hidden"
+            exit={{ opacity: 0, scale: 0.95 }}
+            transition={{ type: 'spring', stiffness: 320, damping: 24 }}
+            className={`mx-auto mt-2 max-w-4xl origin-top rounded-[2rem] p-2 md:hidden ${glass}`}
           >
-            <ul className="flex flex-col gap-1">
-              {navItems.map(({ label, id }) => {
-                const active = activeSection === id;
-                return (
-                  <li key={id}>
-                    <a
-                      href={`#${id}`}
-                      onClick={(e) => handleNavClick(e, id)}
-                      aria-current={active ? 'page' : undefined}
-                      className={`block rounded-xl px-4 py-3 text-base font-medium transition-colors ${linkBase} ${
-                        active
-                          ? 'bg-cyan-500/10 text-cyan-300'
-                          : 'text-gray-300 hover:bg-white/5 hover:text-white'
-                      }`}
-                    >
-                      {label}
-                    </a>
-                  </li>
-                );
-              })}
-              <li>
+            {navItems.map(({ label, id }) => (
+              <li key={id}>
                 <a
-                  href={RESUME_URL}
-                  download="WASEEM-RESUME-MERN-org.pdf"
-                  onClick={() => setOpen(false)}
-                  className={`flex items-center gap-2 rounded-xl px-4 py-3 text-base font-semibold text-cyan-300 transition-colors hover:bg-cyan-500/10 ${linkBase}`}
+                  href={`#${id}`}
+                  onClick={e => go(e, id)}
+                  aria-current={activeSection === id ? 'page' : undefined}
+                  className={`block rounded-full px-5 py-3 font-medium text-white ${ring} ${activeSection === id ? 'bg-white/15' : ''}`}
                 >
-                  Resume
-                  <FaDownload className="text-xs" aria-hidden="true" />
+                  {label}
                 </a>
               </li>
-            </ul>
-          </motion.div>
+            ))}
+            <li>
+              <a href={RESUME_URL} download onClick={() => setOpen(false)} className={`flex items-center gap-2 rounded-full px-5 py-3 font-semibold text-emerald-300 ${ring}`}>
+                Resume <FaDownload className='text-xs' aria-hidden='true' />
+              </a>
+            </li>
+          </motion.ul>
         )}
       </AnimatePresence>
     </motion.header>
-  );
-};
+  )
+}
 
-export default Navbar;
+export default Navbar

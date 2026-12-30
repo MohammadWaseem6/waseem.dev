@@ -1,348 +1,127 @@
 import React from 'react'
-import { motion, useReducedMotion, type Variants } from 'framer-motion'
-import {
-  FaBoxes,
-  FaCreditCard,
-  FaBitcoin,
-  FaCar,
-  FaBuilding
-} from 'react-icons/fa'
+import { FaBoxes, FaCreditCard, FaBitcoin, FaCar, FaBuilding, FaCheck, FaExternalLinkAlt } from 'react-icons/fa'
 
 interface Project {
-  id: number
   title: string
-  description: string
-  link: string
+  type: string
+  summary: string
+  features: string[]
   technologies: string[]
+  link: string
+  image?: string // screenshot path, e.g. '/shots/leaseflow.png' (put the file in public/)
   icon: React.ComponentType<{ className?: string }>
-  gradient: string
-  iconColor: string
+  color: string
 }
 
-interface ProjectsProps {
-  id: string
-}
-
-const EASE = [0.22, 1, 0.36, 1] as const
-
-const projectData: Project[] = [
+const projects: Project[] = [
   {
-    id: 1,
     title: 'Smart Store Keeper',
-    description:
-      'A full-stack inventory management system with real-time expiry tracking, AI-powered item extraction, analytics dashboard, and role-based authentication.',
+    type: 'Full-stack inventory system',
+    summary: 'Keeps track of stock and shows what is close to expiring.',
+    features: ['Real-time expiry tracking', 'AI-powered item extraction', 'Analytics dashboard', 'Role-based sign in'],
+    technologies: ['React', 'Node.js', 'Express', 'MongoDB', 'Tailwind CSS', 'Recharts', 'JWT'],
     link: 'https://smart-storekeeper.vercel.app',
-    technologies: [
-      'React',
-      'Node.js',
-      'Express',
-      'MongoDB',
-      'Tailwind CSS',
-      'Recharts',
-      'JWT'
-    ],
     icon: FaBoxes,
-    gradient:
-      'from-amber-500/10 to-orange-500/10 group-hover:from-amber-500/20 group-hover:to-orange-500/20',
-    iconColor: 'text-amber-400'
+    color: '#fbbf24'
   },
   {
-    id: 2,
-    title: 'CreditWise',
-    description:
-      'A gamified credit card management platform with JWT auth, card CRUD, payment tracking, XP/badges, payoff simulator, charts, and a leaderboard. Deployed on Vercel + Render + Neon PostgreSQL.',
-    link: 'https://dev-waseem-credit-wise.vercel.app',
-    technologies: [
-      'React',
-      'TypeScript',
-      'FastAPI',
-      'PostgreSQL',
-      'Tailwind CSS',
-      'Recharts',
-      'Framer Motion',
-      'JWT'
-    ],
-    icon: FaCreditCard,
-    gradient:
-      'from-purple-500/10 to-pink-500/10 group-hover:from-purple-500/20 group-hover:to-pink-500/20',
-    iconColor: 'text-purple-400'
-  },
-  {
-    id: 3,
     title: 'LeaseFlow',
-    description:
-      'A property and tenant management platform to manage properties, tenants, leases and rent payments, with a analytics dashboard, secure login and a modern marketing landing page.',
+    type: 'Property management platform',
+    summary: 'Brings properties, tenants, leases and rent into one place.',
+    features: ['Property and tenant management', 'Lease and rent payment tracking', 'Analytics dashboard', 'Secure login and landing page'],
+    technologies: ['React', 'TypeScript', 'shadcn/ui', 'Tailwind CSS', 'Recharts', 'Framer Motion'],
     link: 'https://leaseflow-pt4f-six.vercel.app/',
-    technologies: [
-      'React',
-      'TypeScript',
-      'shadcn/ui',
-      'Tailwind CSS',
-      'Recharts',
-      'Framer Motion'
-    ],
     icon: FaBuilding,
-    gradient:
-      'from-lime-500/10 to-emerald-500/10 group-hover:from-lime-500/20 group-hover:to-emerald-500/20',
-    iconColor: 'text-lime-400'
+    color: '#a3e635'
   },
   {
-    id: 4,
+    title: 'CreditWise',
+    type: 'Gamified finance app',
+    summary: 'Makes managing credit cards feel like progress in a game.',
+    features: ['Add and manage cards', 'Payment tracking and payoff simulator', 'XP, badges and leaderboard', 'Charts and JWT sign in'],
+    technologies: ['React', 'TypeScript', 'FastAPI', 'PostgreSQL', 'Tailwind CSS', 'Recharts', 'JWT'],
+    link: 'https://dev-waseem-credit-wise.vercel.app',
+    icon: FaCreditCard,
+    color: '#c084fc'
+  },
+  {
     title: 'Crypto Market Cap',
-    description:
-      'A cryptocurrency tracking application with real-time data visualization and portfolio management features.',
+    type: 'Market tracker',
+    summary: 'Follows cryptocurrency prices and your portfolio.',
+    features: ['Real-time data visualisation', 'Portfolio management', 'Live API data'],
+    technologies: ['React', 'TypeScript', 'Tailwind CSS'],
     link: 'https://devwacryptocap.vercel.app/',
-    technologies: ['React', 'TypeScript', 'Tailwind CSS', 'API Integration'],
     icon: FaBitcoin,
-    gradient:
-      'from-yellow-500/10 to-amber-500/10 group-hover:from-yellow-500/20 group-hover:to-amber-500/20',
-    iconColor: 'text-yellow-400'
+    color: '#facc15'
   },
   {
-    id: 5,
     title: 'Car Rental Platform',
-    description:
-      'A full-featured car rental application with search, filtering, booking, and payment processing capabilities.',
+    type: 'Full-stack booking app',
+    summary: 'Lets customers find a car, book it and pay.',
+    features: ['Search and filtering', 'Booking flow', 'Payment processing'],
+    technologies: ['React', 'Node.js', 'MongoDB', 'Tailwind CSS'],
     link: 'https://mycarrent-seven.vercel.app/',
-    technologies: ['React', 'Node.js', 'MongoDB', 'Tailwind'],
     icon: FaCar,
-    gradient:
-      'from-red-500/10 to-rose-500/10 group-hover:from-red-500/20 group-hover:to-rose-500/20',
-    iconColor: 'text-red-400'
+    color: '#f87171'
   }
 ]
 
-/* ---------- Animation variants ---------- */
+const Projects: React.FC<{ id: string }> = ({ id }) => (
+  <section id={id} className='bg-gray-950 px-4 py-24'>
+    <div className='mx-auto max-w-6xl'>
+      <h2 className='mb-4 text-5xl font-bold tracking-tight text-white md:text-7xl'>Selected work</h2>
+      <p className='mb-16 max-w-md text-lg text-gray-400'>
+        {projects.length} live web apps. Open any of them and try it.
+      </p>
 
-const headerVariants: Variants = {
-  hidden: {},
-  visible: { transition: { staggerChildren: 0.12 } }
-}
-
-const riseVariants: Variants = {
-  hidden: { opacity: 0, y: 24, filter: 'blur(6px)' },
-  visible: {
-    opacity: 1,
-    y: 0,
-    filter: 'blur(0px)',
-    transition: { duration: 0.7, ease: EASE }
-  }
-}
-
-const lineVariants: Variants = {
-  hidden: { scaleX: 0, opacity: 0 },
-  visible: { scaleX: 1, opacity: 1, transition: { duration: 0.8, ease: EASE } }
-}
-
-// custom = column position, so each row staggers left → right
-const cardVariants: Variants = {
-  hidden: { opacity: 0, y: 48, scale: 0.96 },
-  visible: (col: number) => ({
-    opacity: 1,
-    y: 0,
-    scale: 1,
-    transition: {
-      duration: 0.7,
-      ease: EASE,
-      delay: col * 0.1,
-      when: 'beforeChildren',
-      staggerChildren: 0.08
-    }
-  })
-}
-
-const innerVariants: Variants = {
-  hidden: { opacity: 0, y: 14 },
-  visible: { opacity: 1, y: 0, transition: { duration: 0.45, ease: EASE } }
-}
-
-const tagGroupVariants: Variants = {
-  hidden: {},
-  visible: { transition: { staggerChildren: 0.04 } }
-}
-
-const tagVariants: Variants = {
-  hidden: { opacity: 0, scale: 0.8 },
-  visible: { opacity: 1, scale: 1, transition: { duration: 0.3, ease: EASE } }
-}
-
-/* ---------- Card ---------- */
-
-const ProjectCard: React.FC<{
-  project: Project
-  index: number
-  reduce: boolean
-}> = ({ project, index, reduce }) => {
-  const Icon = project.icon
-  const hasLink = project.link && project.link !== '#'
-  const column = index % 3
-
-  // Cursor-follow spotlight
-  const handleMouseMove = (e: React.MouseEvent<HTMLElement>) => {
-    const rect = e.currentTarget.getBoundingClientRect()
-    e.currentTarget.style.setProperty('--mx', `${e.clientX - rect.left}px`)
-    e.currentTarget.style.setProperty('--my', `${e.clientY - rect.top}px`)
-  }
-
-  return (
-    <motion.article
-      custom={column}
-      variants={cardVariants}
-      initial={reduce ? false : 'hidden'}
-      whileInView='visible'
-      viewport={{ once: true, amount: 0.25, margin: '0px 0px -60px 0px' }}
-      whileHover={
-        reduce
-          ? undefined
-          : {
-              y: -8,
-              transition: { type: 'spring', stiffness: 300, damping: 22 }
-            }
-      }
-      onMouseMove={handleMouseMove}
-      className='group relative flex flex-col overflow-hidden rounded-3xl border border-cyan-500/20 bg-gray-800/50 p-6 shadow-lg backdrop-blur-md transition-[border-color,box-shadow] duration-300 hover:border-cyan-400/40 hover:shadow-cyan-500/20'
-    >
-      {/* spotlight */}
-      <div
-        aria-hidden='true'
-        className='pointer-events-none absolute inset-0 rounded-3xl opacity-0 transition-opacity duration-300 group-hover:opacity-100'
-        style={{
-          background:
-            'radial-gradient(320px circle at var(--mx, 50%) var(--my, 50%), rgba(34,211,238,0.12), transparent 60%)'
-        }}
-      />
-
-      <motion.div
-        variants={innerVariants}
-        className={`relative mb-4 flex h-40 items-center justify-center rounded-2xl bg-gradient-to-br ${project.gradient} transition-all duration-300`}
-      >
-        <Icon
-          className={`text-6xl ${project.iconColor} opacity-70 transition-all duration-300 group-hover:scale-110 group-hover:opacity-100`}
-        />
-      </motion.div>
-
-      <motion.h3
-        variants={innerVariants}
-        className='relative mb-2 text-xl font-semibold text-white'
-      >
-        {project.title}
-      </motion.h3>
-
-      <motion.p
-        variants={innerVariants}
-        className='relative mb-4 text-sm leading-relaxed text-gray-400'
-      >
-        {project.description}
-      </motion.p>
-
-      <motion.ul
-        variants={tagGroupVariants}
-        className='relative mb-5 flex flex-wrap gap-2'
-        aria-label={`${project.title} technologies`}
-      >
-        {project.technologies.map(tech => (
-          <motion.li
-            key={tech}
-            variants={tagVariants}
-            className='rounded-full bg-cyan-900/30 px-2 py-1 text-xs text-cyan-300'
+      {projects.map((p, i) => {
+        const Icon = p.icon
+        return (
+          <article
+            key={p.title}
+            className='mb-8 grid overflow-hidden rounded-[2rem] border border-white/10 bg-gray-900 shadow-2xl shadow-black/60 md:sticky md:min-h-[28rem] md:grid-cols-2'
+            style={{ top: `${88 + i * 18}px` }}
           >
-            {tech}
-          </motion.li>
-        ))}
-      </motion.ul>
+            <div className='flex flex-col p-8 md:p-12'>
+              <p className='mb-3 text-sm font-medium' style={{ color: p.color }}>{p.type}</p>
+              <h3 className='mb-4 text-3xl font-bold tracking-tight text-white md:text-4xl'>{p.title}</h3>
+              <p className='mb-6 text-gray-400'>{p.summary}</p>
+              <ul className='mb-6 space-y-2'>
+                {p.features.map(f => (
+                  <li key={f} className='flex items-center gap-3 text-sm text-gray-200'>
+                    <span style={{ color: p.color }}><FaCheck className='text-xs' /></span>
+                    {f}
+                  </li>
+                ))}
+              </ul>
+              <p className='mb-8 text-xs leading-6 text-gray-500'>{p.technologies.join(', ')}</p>
+              <a
+                href={p.link}
+                target='_blank'
+                rel='noopener noreferrer'
+                aria-label={`Open ${p.title} live site (new tab)`}
+                className='mt-auto inline-flex w-fit items-center gap-2 rounded-full bg-white px-6 py-3 text-sm font-semibold text-gray-950 transition-transform hover:scale-105 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-cyan-400 motion-reduce:transition-none'
+              >
+                Open live site
+                <FaExternalLinkAlt className='text-xs' />
+              </a>
+            </div>
 
-      <motion.div variants={innerVariants} className='relative mt-auto'>
-        {hasLink ? (
-          <a
-            href={project.link}
-            target='_blank'
-            rel='noopener noreferrer'
-            aria-label={`View ${project.title} (opens in a new tab)`}
-            className="flex items-center gap-1 text-sm font-medium text-cyan-400 transition-colors hover:text-cyan-300 focus-visible:outline-none after:absolute after:-inset-[200px] after:content-[''] focus-visible:after:ring-2 focus-visible:after:ring-cyan-400"
-          >
-            View project
-            <span
-              aria-hidden='true'
-              className='transition-transform duration-300 group-hover:translate-x-1'
+            <div
+              className='order-first flex min-h-[14rem] items-center justify-center md:order-none'
+              style={{ background: `linear-gradient(145deg, ${p.color}40, ${p.color}08)` }}
             >
-              →
-            </span>
-          </a>
-        ) : (
-          <span className='inline-flex items-center gap-2 text-sm font-medium text-gray-500'>
-            <span
-              className='h-1.5 w-1.5 rounded-full bg-gray-500'
-              aria-hidden='true'
-            />
-            Coming soon
-          </span>
-        )}
-      </motion.div>
-    </motion.article>
-  )
-}
-
-/* ---------- Section ---------- */
-
-const Projects: React.FC<ProjectsProps> = ({ id }) => {
-  const reduce = !!useReducedMotion()
-
-  return (
-    <section
-      id={id}
-      className='relative bg-gradient-to-br from-gray-900 to-gray-800 px-4 py-20 md:py-28'
-    >
-      <div className="absolute inset-0 bg-[url('https://www.transparenttextures.com/patterns/cubes.png')] opacity-10" />
-
-      <div className='container relative z-10 mx-auto'>
-        <motion.div
-          className='mx-auto mb-16 max-w-2xl text-center'
-          variants={headerVariants}
-          initial={reduce ? false : 'hidden'}
-          whileInView='visible'
-          viewport={{ once: true, amount: 0.4 }}
-        >
-          <motion.h2
-            variants={riseVariants}
-            className='mb-4 text-3xl font-bold text-white md:text-4xl'
-          >
-            My <span className='text-cyan-400'>Projects</span>
-          </motion.h2>
-
-          <motion.div
-            variants={lineVariants}
-            className='mx-auto mb-6 h-1 w-20 origin-center rounded-full bg-gradient-to-r from-cyan-400 to-sky-500'
-            aria-hidden='true'
-          />
-
-          <motion.p variants={riseVariants} className='mb-5 text-gray-400'>
-            Here are some of my recent projects that showcase my skills and
-            experience in web development.
-          </motion.p>
-
-          <motion.div
-            variants={riseVariants}
-            className='inline-flex items-center gap-2 rounded-full border border-amber-400/30 bg-amber-400/10 px-4 py-1.5 text-sm font-medium text-amber-300'
-          >
-            <span className='relative flex h-2 w-2' aria-hidden='true'>
-              <span className='absolute inline-flex h-full w-full animate-ping rounded-full bg-amber-400 opacity-60 motion-reduce:animate-none' />
-              <span className='relative inline-flex h-2 w-2 rounded-full bg-amber-400' />
-            </span>
-          </motion.div>
-        </motion.div>
-        <div className='mx-auto grid max-w-6xl grid-cols-1 gap-6 sm:grid-cols-2 md:grid-cols-3'>
-          {projectData.map((project, index) => (
-            <ProjectCard
-              key={project.id}
-              project={project}
-              index={index}
-              reduce={reduce}
-            />
-          ))}
-        </div>
-      </div>
-    </section>
-  )
-}
+              {p.image ? (
+                <img src={p.image} alt={`${p.title} screenshot`} className='h-full w-full object-cover object-top' />
+              ) : (
+                <span style={{ color: p.color }}><Icon className='text-9xl' /></span>
+              )}
+            </div>
+          </article>
+        )
+      })}
+    </div>
+  </section>
+)
 
 export default Projects
