@@ -1,11 +1,9 @@
-
 import React from 'react'
 import { motion, useReducedMotion, type Variants } from 'framer-motion'
 import {
   GitHubCalendar,
   type Activity
 } from 'react-github-calendar'
-import type { BlockElement } from 'react-activity-calendar'
 import 'react-github-calendar/tooltips.css'
 
 const EASE = [0.22, 1, 0.36, 1] as const
@@ -73,7 +71,6 @@ const GithubHeatmap: React.FC = () => {
       />
 
       <div className="container relative z-10 mx-auto max-w-6xl">
-
         {/* Heading */}
         <motion.div
           variants={group}
@@ -134,10 +131,7 @@ const GithubHeatmap: React.FC = () => {
                     } on ${activity.date}`
                 }
               }}
-              renderBlock={(
-                block: BlockElement,
-                activity: Activity
-              ) =>
+              renderBlock={(block, activity) =>
                 React.cloneElement(
                   block,
                   {},
@@ -153,7 +147,6 @@ const GithubHeatmap: React.FC = () => {
             />
           </div>
         </motion.div>
-
       </div>
     </section>
   )
