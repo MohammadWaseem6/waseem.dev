@@ -57,7 +57,7 @@ const Home: React.FC<{ id: string }> = ({ id }) => {
       <div className='mx-auto grid w-full max-w-6xl items-center gap-12 lg:grid-cols-2'>
         <div className='min-w-0'>
           <div className='mb-6 flex items-center gap-4'>
-            <img src={image} alt='Portrait of Waseem' className='h-20 w-20 rounded-2xl border border-emerald-400/40 bg-gray-800 object-cover' />
+            <img src={image} alt='Portrait of Waseem' className='h-25 w-20 rounded-2xl border border-emerald-400/40 bg-gray-800 object-cover' />
             <p className='font-mono text-sm text-emerald-400'>~/waseem $ whoami</p>
           </div>
           <h1 className='mb-5 text-4xl font-bold leading-tight text-white sm:text-6xl'>
